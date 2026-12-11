@@ -39,7 +39,7 @@ function itemHtml(item: BriefItem, i: number): string {
   const flags = item.flags.length
     ? `<div class=flags>flags: ${item.flags.map((f) => esc(f.name)).join(", ")}</div>`
     : "";
-  const link = item.url ? `<div><a href="${esc(item.url)}">${esc(item.source)} link →</a></div>` : "";
+  const link = /^https?:\/\//i.test(item.url ?? "") ? `<div><a href="${esc(item.url)}">${esc(item.source)} link →</a></div>` : "";
   return `<div class=item><h3>${i}. ${esc(head)}</h3>
 <div class=row><span class=tag>${esc(item.source)}</span>${rating}<span>${date}</span>
 <span style="color:${color}">● ${item.trust_label} ${item.trust.toFixed(2)}</span></div>

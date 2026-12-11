@@ -31,7 +31,7 @@ ENGINE=""
 for cand in "$SKILL_DIR/engine/winnow.py" "$SKILL_DIR/../../engine/winnow.py"; do
   [ -f "$cand" ] && ENGINE="$cand" && break
 done
-python3 "$ENGINE" "<TOPIC>" --sources <sources> --limit 25
+python3 "$ENGINE" --sources <sources> --limit 25 -- '<TOPIC>'
 ```
 
 - **Default sources:** `appstore` for an app name; `appstore,pantip` if the user

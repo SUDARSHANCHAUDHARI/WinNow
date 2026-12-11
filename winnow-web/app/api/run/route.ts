@@ -19,9 +19,9 @@ type RunBody = {
 
 function runEngine(topic: string, sources: string[], limit: number, exclude?: string): Promise<unknown> {
   // spawn with an arg array (never a shell string) so the topic can't inject.
+  // topic goes last, after "--", so a topic like "--seed-store" stays a positional.
   const args = [
     ENGINE,
-    topic,
     "--sources",
     sources.join(","),
     "--limit",
@@ -30,7 +30,8 @@ function runEngine(topic: string, sources: string[], limit: number, exclude?: st
     "json",
     "--store", // persist every run so the trend view accumulates history
   ];
-  if (exclude && exclude.trim()) args.push("--context-exclude", exclude.trim());
+  if (exclude && exclude.trim()) args.push(`--context-exclude=${exclude.trim()}`);
+  args.push("--", topic);
   return new Promise((resolve, reject) => {
     const proc = spawn("python3", args, { cwd: path.dirname(ENGINE) });
     let out = "";

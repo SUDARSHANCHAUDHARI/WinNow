@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { guard } from "../../../lib/apiGuard";
+import { guard, safeError } from "../../../lib/apiGuard";
 
 const ENGINE = path.join(process.cwd(), "..", "engine", "winnow.py");
 const ALLOWED_SOURCES = ["appstore", "playstore", "reddit", "pantip", "youtube", "x"];
@@ -17,10 +17,12 @@ type CompareBody = {
 };
 
 function runCompare(topic: string, vs: string[], sources: string[], exclude?: string): Promise<unknown> {
-  const args = [ENGINE, topic];
-  for (const v of vs) args.push("--vs", v);
+  // "--opt=value" and a trailing "--" keep user text from being parsed as engine flags.
+  const args = [ENGINE];
+  for (const v of vs) args.push(`--vs=${v}`);
   args.push("--sources", sources.join(","), "--limit", "25", "--emit", "json");
-  if (exclude && exclude.trim()) args.push("--context-exclude", exclude.trim());
+  if (exclude && exclude.trim()) args.push(`--context-exclude=${exclude.trim()}`);
+  args.push("--", topic);
   return new Promise((resolve, reject) => {
     const proc = spawn("python3", args, { cwd: path.dirname(ENGINE) });
     let out = "";
@@ -63,6 +65,6 @@ export async function POST(req: NextRequest) {
   try {
     return NextResponse.json(await runCompare(topic, vs, sources, body.contextExclude));
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "compare failed" }, { status: 500 });
+    return safeError(e);
   }
 }
