@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { guard } from "../../../lib/apiGuard";
+import { guard, safeError } from "../../../lib/apiGuard";
 
 const ENGINE = path.join(process.cwd(), "..", "engine", "winnow.py");
 const TRENDS = path.join(process.cwd(), "..", "engine", "trends.py");
@@ -44,9 +44,6 @@ export async function POST(req: NextRequest) {
       topic: DEMO_TOPIC,
     });
   } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "demo failed" },
-      { status: 500 },
-    );
+    return safeError(e);
   }
 }

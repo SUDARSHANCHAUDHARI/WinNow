@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { guard } from "../../../lib/apiGuard";
+import { guard, safeError } from "../../../lib/apiGuard";
 
 const TRENDS = path.join(process.cwd(), "..", "engine", "trends.py");
 
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 function runTrends(topic: string): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    const proc = spawn("python3", [TRENDS, topic], { cwd: path.dirname(TRENDS) });
+    const proc = spawn("python3", [TRENDS, "--", topic], { cwd: path.dirname(TRENDS) });
     let out = "";
     let err = "";
     proc.stdout.on("data", (d) => (out += d));
@@ -36,9 +36,6 @@ export async function GET(req: NextRequest) {
   try {
     return NextResponse.json(await runTrends(topic));
   } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "trends failed" },
-      { status: 500 },
-    );
+    return safeError(e);
   }
 }

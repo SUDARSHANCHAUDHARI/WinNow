@@ -65,7 +65,7 @@ def to_html(brief: Brief) -> str:
         if item.authenticity.signals:
             flags = ", ".join(esc(s.name) for s in item.authenticity.signals)
             parts.append(f"<div class=flags>flags: {flags}</div>")
-        if item.url:
+        if item.url.lower().startswith(("http://", "https://")):
             parts.append(f'<div><a href="{esc(item.url)}">{esc(item.source)} link →</a></div>')
         parts.append("</div>")
 
