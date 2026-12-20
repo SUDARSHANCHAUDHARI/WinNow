@@ -1,5 +1,7 @@
 # Winnow
 
+**Project page:** https://winnow-ai.sudarshantechlabs.com
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Runtime deps](https://img.shields.io/badge/runtime%20deps-0-3fb950)](pyproject.toml)
